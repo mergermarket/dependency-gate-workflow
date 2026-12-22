@@ -66,7 +66,7 @@ jobs:
       # check"). Does nothing unless the mode and the role are configured. Dependabot runs cannot request an OIDC token, so a
       # failure here is not fatal: the gate then reports the repository as unreachable (and in enforce mode blocks).
       - name: AWS credentials for the package repository
-        if: github.event_name == 'pull_request' && vars.DEP_GATE_PKG_REPO_ROLE_ARN != '' && vars.DEP_GATE_PKG_REPO_MODE != '' && vars.DEP_GATE_PKG_REPO_MODE != 'off'
+        if: github.event_name == 'pull_request' && vars.DEP_GATE_PKG_REPO_ROLE_ARN != '' && ((vars.DEP_GATE_PKG_REPO_MODE != '' && vars.DEP_GATE_PKG_REPO_MODE != 'off') || (vars.DEP_GATE_IMAGE_REPO_MODE != '' && vars.DEP_GATE_IMAGE_REPO_MODE != 'off'))
         continue-on-error: true
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
@@ -92,6 +92,10 @@ jobs:
           # iona-central-package-repository).
           DEP_GATE_PKG_REPO_MODE: ${{ vars.DEP_GATE_PKG_REPO_MODE }}
           DEP_GATE_PKG_REPO_SUBMIT_URL: ${{ vars.DEP_GATE_PKG_REPO_SUBMIT_URL }}
+          # Container images the pull request adds to a Dockerfile or compose file: off (default) or report (never blocks), and the
+          # approved registry prefix to show authors, <account>.dkr.ecr.<region>.amazonaws.com/approved
+          DEP_GATE_IMAGE_REPO_MODE: ${{ vars.DEP_GATE_IMAGE_REPO_MODE }}
+          DEP_GATE_IMAGE_APPROVED_PREFIX: ${{ vars.DEP_GATE_IMAGE_APPROVED_PREFIX }}
         run: |
           python3 .dependency-gate/dep_gate.py --comment pr \
             --repo "${{ github.repository }}" \
